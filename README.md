@@ -1,9 +1,5 @@
 # Influenza em um internato inglês em 1978
 
-**Guilherme Salgueiro Silveira**<br>
-Universidade Federal Rural de Pernambuco, 2026.2<br>
-06280 — Modelagem Matemática e Computacional Aplicada à Epidemiologia, T01
-
 [**Ler o artigo em PDF**](artigo/artigo.pdf) · [Fonte LaTeX](artigo/artigo.tex) · [Prompt e uso de IA](PROMPT.md) · [Dados e fontes](dados/README.md)
 
 **Quantos alunos adoeceram durante o surto?** O internato registrou 298 alunos acamados no dia do pico e 512 que adoeceram ao longo do surto. Somar as contagens diárias dá 1.559 alunos-dia, pois uma mesma pessoa pode ocupar um leito em vários dias. Este projeto testa se um modelo SIR ajustado às contagens diárias consegue recuperar o total de pessoas afetadas.
