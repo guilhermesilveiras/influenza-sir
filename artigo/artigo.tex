@@ -1,0 +1,148 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage[left=22mm,right=22mm,top=23mm,bottom=21mm,headheight=23pt,headsep=11pt,footskip=27pt]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,mathptmx}
+\usepackage[scale=.91]{tgheros}
+\usepackage{microtype,graphicx,booktabs,xcolor,fancyhdr,titlesec}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{182B3D}
+\definecolor{blue}{HTML}{075E82}
+\definecolor{muted}{HTML}{465E70}
+\definecolor{hair}{HTML}{B8CBD5}
+\newcommand{\titulo}{O ajuste SIR à curva de acamados superestima o total de casos de influenza em um internato inglês}
+\newcommand{\autor}{Guilherme Salgueiro Silveira}
+\newcommand{\repo}{https://github.com/guilhermesilveiras/influenza-sir}
+\hypersetup{pdfauthor={\autor},pdftitle={\titulo},pdflang=pt-BR,
+colorlinks=true,urlcolor=blue,linkcolor=blue,citecolor=blue}
+\urlstyle{same}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\color{blue}\sffamily\bfseries\small UFRPE\quad\textcolor{muted}{Modelagem matemática e computacional aplicada à epidemiologia}}
+\fancyhead[R]{\color{muted}\sffamily\small 06280\quad T01\quad 2026.2}
+\fancyfoot[L]{\color{muted}\sffamily\small \autor}
+\fancyfoot[R]{\sffamily\small\color{blue}\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hair}\leaders\hrule height .6pt\hfill}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\renewcommand{\baselinestretch}{1.055}
+\titleformat{\section}{\sffamily\bfseries\color{blue}\fontsize{16}{18}\selectfont}{}{0pt}{}
+\titleformat{\subsection}{\sffamily\bfseries\color{ink}\fontsize{12}{14}\selectfont}{}{0pt}{}
+\titlespacing*{\section}{0pt}{9pt}{2pt}
+\titlespacing*{\subsection}{0pt}{6pt}{1pt}
+\newcommand{\refnum}[1]{\textsuperscript{\hyperlink{ref#1}{#1}}}
+\newcommand{\legenda}[2]{{\sffamily\fontsize{9.6}{12}\selectfont\color{muted}\textbf{\textcolor{ink}{#1}}\enspace #2\par}}
+\newcommand{\fonte}[2]{\par\hangindent=1.6em\hangafter=1\hypertarget{ref#1}{}\makebox[1.6em][l]{\textbf{#1.}}#2\par}
+\newcommand{\fig}[1]{\par\noindent\includegraphics[width=\linewidth]{figuras/#1.pdf}\par}
+\begin{document}
+\color{ink}\raggedbottom
+
+\vspace*{2pt}
+{\sffamily\bfseries\fontsize{21.2}{23.7}\selectfont\raggedright
+\titulo\par}
+\vspace{3pt}
+{\sffamily\large\bfseries \autor\par}
+{\sffamily\small\color{muted}Universidade Federal Rural de Pernambuco, Recife, Brasil\par}
+
+\section*{Resumo}
+É possível estimar quantos alunos adoeceram durante um surto a partir do número de acamados em cada dia? Ajustou-se o modelo de suscetíveis, infectados e removidos (SIR) a 14 contagens diárias de um internato inglês em 1978. Entre 61 condições iniciais, o cenário com menor erro diário reproduziu a data do pico e estimou 744 casos entre 763 alunos. O registro histórico, excluído do ajuste, indica 512. No cenário mais próximo desse total, o erro diário subiu de 16,6 para 27,0 alunos. O programa permite comparar esses dois critérios e avaliar previsões em cinco dias reservados para teste.
+
+\section*{Introdução}
+Em 27 de janeiro de 1978, um internato no norte da Inglaterra registrou 298 alunos acamados. Ao longo do surto de influenza, 512 alunos faltaram às aulas por doença.\refnum{1}\textsuperscript{,}\refnum{2} A primeira contagem ajuda a dimensionar a demanda simultânea por cuidados. A segunda mede quantas pessoas foram afetadas. Somar as 14 contagens da série produz 1.559 alunos-dia, pois o mesmo aluno pode aparecer em dias consecutivos.
+
+O modelo SIR\refnum{3} permite investigar a relação entre essas medidas. Avilov e colaboradores\refnum{4} já mostraram que modelos clássicos podem superestimar a fração afetada nesse surto. Este estudo quantifica esse erro e testa se o ajuste aos nove primeiros dias antecipa a queda observada.
+
+\section*{Resultados}
+Com três infectados e 760 suscetíveis no primeiro dia, o modelo situou o pico diário em 27 de janeiro, com 289,9 alunos, oito a menos que o registro. A diferença aumentou no fim da série. Em 4 de fevereiro, o modelo ainda estimava 24,1 alunos acamados, quando a escola registrou quatro (Fig.~1).
+
+\fig{curva}
+\legenda{Figura 1. Curva diária de alunos acamados em 1978.}{Os pontos mostram os registros diários.\refnum{2} As linhas representam os infectados no SIR ajustado aos 14 dias. O número de removidos no primeiro dia é $m$.}
+
+\newpage
+\section*{Sensibilidade e previsão}
+\subsection*{O cenário mais próximo do total histórico aumenta o erro diário}
+No cenário de referência ($m=0$), o total estimado correspondeu a 97,6\% dos alunos, ante 67,1\% registrados. A diferença foi de 30,5 pontos percentuais. A extrapolação além de 4 de fevereiro explica pouco desse excesso. Já na última data observada, o modelo acumulava 741,8 casos, cerca de três a menos que o valor final.
+
+Em cada cenário, o programa reestimou as taxas de transmissão e remoção. À medida que $m$ passou de 0 a 300, o total simulado caiu de 744,4 para 462,1 alunos e a raiz do erro quadrático médio (RMSE) das contagens diárias cresceu em todos os passos da grade (Fig.~2). Para $m=250$, o modelo estimou 511,0 casos, a menor distância até o total registrado. Nesse cenário, o pico diário ficou 35 alunos abaixo do observado e o RMSE aumentou 62,1\% em relação à referência (Tabela~1).
+
+\fig{sensibilidade}
+\legenda{Figura 2. Sensibilidade à remoção inicial.}{Cada curva reúne 61 ajustes aos mesmos 14 dias. Em \textbf{a}, o erro mede a distância entre contagens diárias e valores de $I$. Em \textbf{b}, a linha horizontal marca o total histórico, usado após os ajustes. A linha vertical identifica $m=250$ nos dois painéis.}
+
+\vspace{9pt}
+\legenda{Tabela 1. Parâmetros e resultados para cinco condições iniciais.}{As taxas $\beta$ e $\gamma$ têm unidade de dia$^{-1}$. Pico, total e RMSE são expressos em alunos. O pico corresponde ao máximo nas datas de observação.}
+{\sffamily\small
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrr@{}}
+\toprule
+\textbf{Removidos $m$} & \textbf{$S(0)$} & \textbf{$\beta$} & \textbf{$\gamma$} & \textbf{Pico} & \textbf{Total} & \textbf{RMSE}\\
+\midrule
+0   & 760 & 1,700 & 0,447 & 289,9 & 744,4 & 16,64 \\
+100 & 660 & 1,916 & 0,385 & 282,9 & 653,7 & 18,90 \\
+200 & 560 & 2,215 & 0,322 & 271,3 & 559,4 & 23,56 \\
+250 & 510 & 2,412 & 0,291 & 263,0 & 511,0 & 26,97 \\
+300 & 460 & 2,654 & 0,259 & 252,8 & 462,1 & 31,20 \\
+\bottomrule
+\end{tabular*}\par}
+
+\subsection*{A escolha muda quando só há nove observações}
+Com dados de 22 a 30 de janeiro, o menor RMSE ocorreu para $m=160$. O erro caiu de 14,6 alunos na referência para 13,2 nesse cenário. Nos cinco dias reservados para teste, o erro desse cenário atingiu 38,0 alunos, contra 21,3 na referência (Fig.~3). Em 4 de fevereiro, as projeções foram de 42,7 e 26,6 alunos, respectivamente. Ambas prolongaram a fase de queda.
+
+A escolha de $m$ pelo erro dos primeiros nove dias favoreceu uma taxa de remoção menor ($0{,}318$ contra $0{,}435$ dia$^{-1}$). Com menos saídas proporcionais do compartimento $I$, o modelo reteve mais alunos nesse estado depois do pico.
+
+\newpage
+\fig{teste_temporal}
+\legenda{Figura 3. Previsão dos cinco dias finais.}{\textbf{a}, O último dia usado no ajuste foi 30 de janeiro. A faixa sombreada indica as datas reservadas. \textbf{b}, O cenário com menor erro de ajuste ($m=160$, laranja) apresentou maior erro de teste que a referência ($m=0$, azul). O eixo vertical mostra o RMSE em alunos.}
+
+\section*{Discussão}
+O ajuste de referência superestimou em 45,4\% o número de alunos que adoeceram. Uma razão para a divergência está na relação entre permanência e fluxo. A área sob a curva de $I$ mede o tempo que os alunos passam nesse estado, somado em alunos-dia. Se cada um permanece menos tempo em $I$, mais pessoas precisam passar pelo compartimento para sustentar a mesma área. No SIR, a duração média nesse estado é $1/\gamma$. A Tabela~1 implica 2,24 dias na referência e 3,44 dias para $m=250$. Essa diferença ajuda a explicar como duas curvas com picos na mesma data produzem totais tão distintos.
+
+O cenário com 250 removidos merece cautela. Restam apenas 513 pessoas que podem entrar no total, incluídos os três casos iniciais. A proximidade com 512 decorre em parte desse limite aritmético e da seleção posterior do cenário. Os dados diários por si sós não oferecem evidência de que 250 alunos estivessem imunes.
+
+\subsection*{O que a enfermaria mede}
+O registro diário identifica quem estava de cama. Um aluno pode transmitir influenza antes de se recolher ou continuar em repouso depois de deixar de transmitir. A correspondência entre acamados e infectados é, portanto, uma hipótese de observação. Avilov e colaboradores\refnum{4} trataram separadamente os períodos de transmissão, repouso e convalescença. Essa distinção oferece uma explicação alternativa para os erros persistentes nos últimos dias.
+
+A série começa depois de um episódio febril mencionado no relato original.\refnum{1} A simulação começa com os três alunos acamados em 22 de janeiro e não reconstrói casos anteriores. Além disso, o total histórico se refere a adoecimentos com ausência escolar e pode excluir infecções sem sintomas. A comparação avalia a coerência entre as medidas sob essas hipóteses.
+
+\subsection*{Alcance do código}
+O programa permite substituir condições iniciais, inspecionar os resíduos por data e verificar se um ajuste continua útil quando chegam novas observações. O teste temporal cobre uma única fase de queda de um único surto. Os cenários descrevem sensibilidade a uma hipótese e não fornecem intervalos de confiança. As taxas estimadas dependem da escola, da janela de observação e da definição de caso.
+
+Para essa série, o uso mais defensável do SIR é descrever a trajetória diária e testar suas limitações. Uma estimativa do total de alunos que adoeceram exigiria também informações sobre a duração individual do repouso ou registros de novas entradas na enfermaria.
+
+\newpage
+\section*{Métodos}
+\subsection*{Dados e condições iniciais}
+A série pública \texttt{influenza\_england\_1978\_school} do pacote \textit{outbreaks}\refnum{2} contém observações de 22 de janeiro a 4 de fevereiro de 1978. O estudo usa as colunas de data e alunos acamados (\texttt{in\_bed}). A série deriva de uma figura e pode diferir de outras transcrições. O relato original\refnum{1} fornece a população de 763 alunos e o total de 512 adoecimentos. Os dados são agregados e não contêm identificadores individuais.
+
+\subsection*{Sistema compartimental}
+A população fechada $N=S+I+R$ tem mistura homogênea, taxas constantes e três grupos. Os suscetíveis $S$ passam a infectados $I$ e depois a removidos $R$, sem retorno durante o surto.\refnum{3} Com o tempo $t$ em dias, a taxa de transmissão efetiva $\beta$ e a taxa de remoção $\gamma$ determinam os fluxos
+\begin{equation}
+\frac{dS}{dt}=-\beta\frac{SI}{N}, \qquad
+\frac{dI}{dt}=\beta\frac{SI}{N}-\gamma I, \qquad
+\frac{dR}{dt}=\gamma I.
+\end{equation}
+Fixou-se $I(0)=3$, $R(0)=m$ e $S(0)=760-m$. A grade $m\in\{0, 5, 10,\ldots,300\}$ explora desde a ausência de remoções iniciais até uma população disponível menor que o total histórico. Os removidos iniciais ficam fora dos casos simulados. Para calcular o tamanho final $C$, integra-se $dS/dR=-\beta S/(\gamma N)$ até $I$ tender a zero. O método de Brent encontra a raiz no intervalo $[3,763-m]$ da equação
+\begin{equation}
+ C=3+(760-m)\left[1-\exp\left(-\frac{\beta C}{\gamma N}\right)\right].
+\end{equation}
+
+\subsection*{Estimação e verificação}
+O código em Python 3.12 integra $S$ e $I$ por Runge--Kutta de quarta ordem com passo de 0,05 dia e obtém $R$ por conservação. Para cada $m$, a rotina \texttt{least\_squares} do SciPy\refnum{5} minimiza a soma dos quadrados de $I(t_j)-y_j$, em que $y_j$ é a contagem de acamados. Os limites da busca são $0{,}001\leq\beta\leq6$ e $0{,}001\leq\gamma\leq3$. Entre três inicializações, o programa retém a de menor erro. O RMSE é a raiz da média dos resíduos quadráticos nas datas avaliadas, incluindo a inicial quando ela pertence ao ajuste.
+
+O primeiro experimento usa os 14 dias. O segundo reestima os parâmetros nos nove primeiros, escolhe $m$ pelo menor RMSE nessa janela e mantém os parâmetros fixos entre 31 de janeiro e 4 de fevereiro. No ajuste completo com $m=0$ e $m=250$, reduzir o passo à metade alterou $I$ em menos de $10^{-4}$ aluno nos instantes comuns. Os testes também comparam a integração com o método adaptativo DOP853.
+
+\section*{Dados, código e uso de inteligência artificial}
+O \href{\repo}{repositório público} reúne a série, o código, os testes, as tabelas e o arquivo LaTeX deste artigo. O \href{\repo/blob/main/PROMPT.md}{prompt utilizado} documenta o uso do ChatGPT com Codex para escolher o problema, implementar o modelo, analisar resultados, preparar figuras e redigir o texto. Acesso direto em \href{\repo}{\sffamily github.com/guilhermesilveiras/influenza-sir}.
+
+\section*{Referências}
+{\fontsize{9.7}{11.6}\selectfont\setlength{\parskip}{3pt}
+\fonte{1}{\href{https://alun.math.ncsu.edu/wp-content/uploads/sites/2/2017/01/influenza_78.pdf}{Influenza in a boarding school}. \textit{Br. Med. J.} \textbf{1}, 587 (1978).}
+\fonte{2}{Frost, S. \href{https://www.reconverse.org/outbreaks/reference/influenza_england_1978_school.html}{Influenza in a boarding school in England, 1978}. \textit{outbreaks}. Dados de De Vries et al., cap.~9 (2006).}
+\fonte{3}{Kermack, W. O. \& McKendrick, A. G. \href{https://doi.org/10.1098/rspa.1927.0118}{A contribution to the mathematical theory of epidemics}. \textit{Proc. R. Soc. Lond. A} \textbf{115}, 700--721 (1927).}
+\fonte{4}{Avilov, K. K. et al. \href{https://doi.org/10.1098/rsif.2024.0394}{The 1978 English boarding school influenza outbreak: where the classic SEIR model fails}. \textit{J. R. Soc. Interface} \textbf{21}, 20240394 (2024).}
+\fonte{5}{Virtanen, P. et al. \href{https://doi.org/10.1038/s41592-019-0686-2}{SciPy 1.0: fundamental algorithms for scientific computing in Python}. \textit{Nat. Methods} \textbf{17}, 261--272 (2020).}
+}
+\end{document}
