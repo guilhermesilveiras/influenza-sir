@@ -84,16 +84,3 @@ datas, acamados = ler_dados()
 for ajuste in perfil(datas, acamados, corte=9, grade=[0, 80, 160]):
     print(ajuste.removidos_iniciais, ajuste.rmse_ajuste, ajuste.rmse_teste)
 ```
-
-## Recompilar o artigo
-
-O [PDF](artigo/artigo.pdf) está pronto para leitura. Para recompilar o texto com as figuras vetoriais, use uma distribuição LaTeX com suporte ao português e execute na raiz do repositório.
-
-```sh
-pdflatex -halt-on-error -output-directory=artigo artigo/artigo.tex
-pdflatex -halt-on-error -output-directory=artigo artigo/artigo.tex
-```
-
-Os valores discutidos no texto e na tabela correspondem à configuração publicada. Ao mudar o experimento, atualize também esses valores no arquivo LaTeX.
-
-O estudo segue a estrutura de um artigo da *Scientific Reports*, em português, para fins acadêmicos. A análise dialoga com a [reavaliação do surto por Avilov e colaboradores](https://doi.org/10.1098/rsif.2024.0394). O [registro do uso de IA](PROMPT.md) descreve a participação da ferramenta em todas as etapas.
