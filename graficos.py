@@ -1,4 +1,4 @@
-"""Figuras vetoriais para o artigo e versões PNG para leitura no GitHub."""
+"""Figuras vetoriais do artigo e cópias em PNG para o repositório."""
 
 import matplotlib as mpl
 
@@ -6,106 +6,105 @@ mpl.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-AZUL = "#12668D"
-LARANJA = "#B84A16"
-TINTA = "#172B40"
-CINZA = "#52667A"
-
-
-def eixo(ax):
-    for lado in ("left", "top", "right"):
-        ax.spines[lado].set_visible(False)
-    ax.spines["bottom"].set_color("#A0B1C0")
-    ax.tick_params(length=0, pad=5, colors=CINZA)
-    ax.grid(axis="y", color="#DBE4EB", linewidth=0.7)
-    ax.set_axisbelow(True)
+# Em instalações sem Times New Roman, usa uma das famílias serifadas disponíveis.
+ESTILO = {
+    "font.family": "serif",
+    "font.serif": ["Times New Roman", "Liberation Serif", "DejaVu Serif"],
+    "font.size": 10.5,
+    "axes.labelsize": 11,
+    "axes.linewidth": 0.65,
+    "axes.spines.right": False,
+    "axes.spines.top": False,
+    "xtick.major.width": 0.6,
+    "ytick.major.width": 0.6,
+    "xtick.major.size": 3,
+    "ytick.major.size": 3,
+    "legend.frameon": False,
+    "legend.fontsize": 10,
+    "legend.handlelength": 2.5,
+    "legend.handletextpad": 0.55,
+    "lines.linewidth": 1.4,
+    "pdf.fonttype": 42,
+}
+PRETO = "0.05"
+CINZA = "0.35"
+TRACEJADO = (0, (5, 2.5))
 
 
 def salvar(fig, pasta, nome):
     fig.savefig(pasta / (nome + ".pdf"), metadata={"CreationDate": None})
-    fig.savefig(pasta / (nome + ".png"), dpi=210)
+    fig.savefig(pasta / (nome + ".png"), dpi=220)
     plt.close(fig)
 
 
-def curva(ax, ajuste, y, cor, estilo, legenda):
-    t, _, i, _ = ajuste.curva(int(y[0]), len(y)-1).T
-    ax.plot(t, i, linestyle=estilo, lw=2.1, color=cor, label=legenda)
-
-
-def observacoes(ax, datas, y, indices):
-    ax.scatter(range(len(y)), y, s=37, facecolor=TINTA, edgecolor="white",
-               linewidth=0.9, zorder=5, label="Observado")
+def serie_diaria(ax, datas, y, ajustes, indices):
+    """Ajustes em tempo contínuo e observações discretas na mesma escala."""
+    ax.scatter(range(len(y)), y, s=25, facecolor="black", edgecolor="white",
+               linewidth=0.65, zorder=4, label="Observações")
+    for ajuste, cor, estilo in zip(ajustes, [PRETO, CINZA], ["-", TRACEJADO]):
+        t, _, i, _ = ajuste.curva(int(y[0]), len(y) - 1).T
+        ax.plot(t, i, color=cor, linestyle=estilo, label=f"m = {ajuste.removidos_iniciais}")
     ax.set_xticks(indices, [datas[k].strftime("%d/%m") for k in indices])
-    ax.set_ylabel("Alunos acamados", labelpad=9)
-    eixo(ax)
+    ax.set_ylabel("Alunos acamados")
+    ax.set_xlim(indices[0] - 0.18, len(y) - 0.82)
 
 
+def painel(ax, letra):
+    ax.text(0, 1.045, f"({letra})", transform=ax.transAxes,
+            ha="left", va="bottom", fontsize=11, fontweight="bold")
+
+
+@mpl.rc_context(ESTILO)
 def desenhar(datas, y, completo, parcial, casos, total, pasta):
     pasta.mkdir(exist_ok=True)
-    mpl.rcParams.update({"font.size": 9, "axes.labelcolor": TINTA, "text.color": TINTA,
-                         "legend.frameon": False, "pdf.fonttype": 42})
-    fig, ax = plt.subplots(figsize=(7.1, 2.63))
-    fig.subplots_adjust(left=0.098, right=0.97, top=0.84, bottom=0.135)
-    obs = casos["referencia"]
-    perto = casos["proximo_ao_total"]
-    observacoes(ax, datas, y, [0, 2, 4, 5, 7, 9, 11, 13])
-    curva(ax, obs, y, AZUL, "-", "SIR de referência (m = 0)")
-    curva(ax, perto, y, LARANJA, "--", f"SIR com m = {perto.removidos_iniciais}")
-    ax.set(xlim=(-0.25, 13.25), ylim=(-5, 335), yticks=[0, 75, 150, 225, 300])
-    ax.legend(loc="lower center", ncol=3, bbox_to_anchor=(0.5, 0.996), handlelength=2.8)
-    k = int(np.argmax(y))
-    ax.annotate(f"{y[k]} alunos", xy=(k, y[k]), xytext=(k+1.35, 303),
-                color=TINTA, weight="bold", va="center",
-                arrowprops=dict(arrowstyle="-", color=CINZA, shrinkB=5))
+    referencia = casos["referencia"]
+    proximo = casos["proximo_ao_total"]
+
+    fig, ax = plt.subplots(figsize=(6.45, 2.45))
+    fig.subplots_adjust(left=0.108, right=0.97, top=0.95, bottom=0.16)
+    serie_diaria(ax, datas, y, [referencia, proximo], [0, 2, 4, 5, 7, 9, 11, 13])
+    ax.set(ylim=(0, 325), yticks=range(0, 301, 50))
+    ax.legend(loc="upper right", borderaxespad=0.1)
     salvar(fig, pasta, "curva")
 
-    fig, (a, b) = plt.subplots(1, 2, figsize=(7.1, 2.57))
-    fig.subplots_adjust(left=0.065, right=0.972, top=0.84, bottom=0.225, wspace=0.22)
+    # As duas respostas são medidas na mesma grade de condições iniciais.
+    fig, (a, b) = plt.subplots(1, 2, figsize=(6.45, 2.42))
+    fig.subplots_adjust(left=0.092, right=0.968, top=0.855, bottom=0.25, wspace=0.36)
     ms = [r.removidos_iniciais for r in completo]
-    for ax, titulo, campo, cor, limites, ticks in [
-        (a, "a   Erro diário (RMSE, alunos)", "rmse_ajuste", AZUL, (14, 33), [15, 20, 25, 30]),
-        (b, "b   Total estimado de alunos", "total_modelo", LARANJA,
-         (425, 782), [450, 550, 650, 750])
+    for ax, letra, campo, rotulo, limites, ticks in [
+        (a, "a", "rmse_ajuste", "RMSE (alunos)", (14, 33), [15, 20, 25, 30]),
+        (b, "b", "total_modelo", "Tamanho final (alunos)", (425, 782), [450, 550, 650, 750])
     ]:
-        eixo(ax)
-        ax.set_title(titulo, loc="left", fontweight="bold", fontsize=10, pad=8)
-        ax.plot(ms, [getattr(r, campo) for r in completo], color=cor, lw=1.9)
-        ax.set(xlim=(-5, 305), xticks=range(0, 301, 50), ylim=limites, yticks=ticks)
-        ax.set_xlabel("Removidos iniciais (m)", labelpad=6)
-        ax.axvline(perto.removidos_iniciais, ls=":", lw=1, color=CINZA)
-        for ajuste in (obs, perto):
-            x, v = ajuste.removidos_iniciais, getattr(ajuste, campo)
-            ax.scatter([x], [v], color=cor, s=40, edgecolor="white", zorder=4)
-            if ax == a:
-                desloc = (6, 9) if x == 0 else (-6, 7)
-            else:
-                desloc = (6, -28) if x == 0 else (0, 22)
-            ax.annotate(f"{v:.1f}".replace(".", ","), (x, v), xytext=desloc,
-                        textcoords="offset points", color=cor, weight="bold",
-                        ha="left" if x == 0 else ("center" if ax == b else "right"))
-    b.axhline(total, ls="--", color=TINTA, lw=1.1)
-    b.text(12, total-15, f"{total} registrados", va="top", color=TINTA)
+        painel(ax, letra)
+        ax.plot(ms, [getattr(r, campo) for r in completo], color=PRETO)
+        ax.set(xlim=(-6, 306), xticks=range(0, 301, 100), ylim=limites,
+               yticks=ticks, ylabel=rotulo, xlabel="Removidos iniciais (m)")
+        ax.axvline(proximo.removidos_iniciais, color=CINZA, linestyle=":", lw=0.9)
+        for ajuste in (referencia, proximo):
+            ax.plot(ajuste.removidos_iniciais, getattr(ajuste, campo), "o",
+                    color="black", markersize=4.4, zorder=4)
+    b.axhline(total, ls=TRACEJADO, color=CINZA, lw=1)
+    b.text(15, total - 16, f"{total} casos", va="top", fontsize=10)
     salvar(fig, pasta, "sensibilidade")
 
     treino = casos["menor_erro_treino"]
     corte = treino.dias_ajuste
-    fig, (a, b) = plt.subplots(1, 2, figsize=(7.1, 2.65), width_ratios=[1.2, 1])
-    fig.subplots_adjust(left=0.09, right=0.973, top=0.82, bottom=0.18, wspace=0.25)
-    observacoes(a, datas, y, [corte-1, *range(corte, len(y))])
-    a.set_title("a   Queda após o ajuste", loc="left", fontsize=10, weight="bold")
-    a.set(xlim=(corte-1.2, len(y)-0.8), ylim=(-3, 210), yticks=range(0, 201, 50))
-    a.axvspan(corte-0.5, len(y), color="#EFF4F8", zorder=-2)
-    curva(a, parcial[0], y, AZUL, "-", "m = 0")
-    curva(a, treino, y, LARANJA, "--", f"m = {treino.removidos_iniciais}")
-    a.legend(loc="upper right", fontsize=8.5, handlelength=2.6)
-    eixo(b)
-    b.set_title("b   RMSE por período (alunos)", loc="left", fontsize=10, weight="bold")
-    for z, (nome, campo) in enumerate([("Ajuste", "rmse_ajuste"), ("Teste", "rmse_teste")]):
-        for r, dx, cor in [(parcial[0], -0.17, AZUL), (treino, 0.17, LARANJA)]:
-            v = getattr(r, campo)
-            b.bar(z+dx, v, width=0.295, color=cor)
-            b.text(z+dx, v+1.2, f"{v:.1f}".replace(".", ","), ha="center", weight="bold",
-                   fontsize=9, color=cor)
-    b.set(xticks=[0, 1], xticklabels=["Ajuste (9 dias)", "Teste (5 dias)"],
-          ylim=(0, 46), yticks=range(0, 41, 10), xlim=(-0.55, 1.55))
+    fig, (a, b) = plt.subplots(1, 2, figsize=(6.45, 2.46), width_ratios=[1.22, 1])
+    fig.subplots_adjust(left=0.099, right=0.965, top=0.855, bottom=0.24, wspace=0.32)
+    painel(a, "a")
+    painel(b, "b")
+    serie_diaria(a, datas, y, [parcial[0], treino], list(range(corte - 1, len(y))))
+    a.set(ylim=(0, 210), yticks=range(0, 201, 50), xlabel="Data em 1978")
+    a.axvline(corte - 0.5, color=CINZA, linestyle=":", lw=0.9)
+    a.legend(loc="upper right", fontsize=9, borderaxespad=0)
+    m_treino = [r.removidos_iniciais for r in parcial]
+    for campo, nome, estilo, cor in [("rmse_ajuste", "Ajuste", TRACEJADO, CINZA),
+                                     ("rmse_teste", "Teste", "-", PRETO)]:
+        b.plot(m_treino, [getattr(r, campo) for r in parcial],
+               color=cor, ls=estilo, label=nome)
+        b.plot(treino.removidos_iniciais, getattr(treino, campo),
+               "o", color=cor, markersize=4)
+    b.set(xlim=(0, 300), ylim=(0, 72), xticks=range(0, 301, 100),
+          yticks=[0, 20, 40, 60], ylabel="RMSE (alunos)", xlabel="Removidos iniciais (m)")
+    b.legend(loc="upper left", fontsize=9, borderaxespad=0)
     salvar(fig, pasta, "teste_temporal")
